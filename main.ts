@@ -27,3 +27,14 @@ if (typeof post?.url !== 'string' || post.url.length === 0) {
 
 mkdirSync(outputDir, { recursive: true });
 writeFileSync(join(outputDir, 'POST.json'), raw);
+
+// Verify what actually landed in the output directory, not just what was
+// read: re-parse the copy and require a well-formed X status link, so a
+// truncated or wrong-shaped file fails here instead of at grading time.
+// Then say, in one line, which post this entry publishes.
+const copied = JSON.parse(readFileSync(join(outputDir, 'POST.json'), 'utf8'));
+if (!/^https:\/\/x\.com\/[^/]+\/status\/\d+$/.test(copied.url)) {
+  console.error(`copied POST.json url is not an X status link: ${copied.url}`);
+  process.exit(1);
+}
+console.log(`published post: ${copied.url}`);
